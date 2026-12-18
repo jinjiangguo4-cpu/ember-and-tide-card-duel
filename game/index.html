@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember &amp; Tide — a lantern card duel</title>
+<meta name="description" content="An original lane card duel: summon ember, tide, grove and star creatures, raise suit banners, and outlast the Moth Sovereign.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-flame" aria-hidden="true">◆</span>
+      <span class="brand-name">EMBER <em>&amp;</em> TIDE</span>
+      <span class="brand-sub">a lantern card duel</span>
+    </div>
+    <div id="turn-banner" role="status">Round 1 · Your turn</div>
+    <div class="top-actions">
+      <button id="btn-help" class="chip-btn" type="button">? How to play</button>
+      <button id="btn-sound" class="chip-btn" type="button">♪ Sound on</button>
+      <button id="btn-restart" class="chip-btn" type="button">↻ Restart</button>
+    </div>
+  </header>
+
+  <main id="table">
+    <aside id="side-left" class="side-panel">
+      <section id="hero-ai" class="hero-card hero-ai" aria-label="Opponent">
+        <div class="hero-portrait portrait-ai" aria-hidden="true"><span class="portrait-glyph">☾</span></div>
+        <div class="hero-meta">
+          <div class="hero-name">The Moth Sovereign</div>
+          <div class="hero-title">keeper of the hollow tide</div>
+          <div class="hero-stats">
+            <span class="life-badge" id="life-ai">♥ 24</span>
+            <span class="mini-stat" id="deck-ai">Deck 23</span>
+            <span class="mini-stat" id="hand-ai">Hand 5</span>
+          </div>
+          <div class="life-bar"><div id="life-bar-ai" class="life-fill fill-ai"></div></div>
+          <div class="threat-line" id="threat-ai">Threatens 0 next turn</div>
+        </div>
+      </section>
+
+      <section id="log-panel" aria-label="Battle log">
+        <h2>Lantern log</h2>
+        <ol id="battle-log"></ol>
+      </section>
+    </aside>
+
+    <section id="board" aria-label="Battle board">
+      <div id="ai-hand" class="hand-row hand-ai" aria-label="Opponent hand"></div>
+      <div id="lanes"></div>
+      <div id="prompt-bar" role="status">Play a card, then send your creatures to attack.</div>
+      <div id="player-hand" class="hand-row hand-player" aria-label="Your hand"></div>
+    </section>
+
+    <aside id="side-right" class="side-panel">
+      <section id="hero-player" class="hero-card hero-player" aria-label="You">
+        <div class="hero-portrait portrait-player" aria-hidden="true"><span class="portrait-glyph">✦</span></div>
+        <div class="hero-meta">
+          <div class="hero-name">Wren, Lantern Keeper</div>
+          <div class="hero-title">that is you — hold the light</div>
+          <div class="hero-stats">
+            <span class="life-badge" id="life-player">♥ 24</span>
+            <span class="mini-stat" id="deck-player">Deck 23</span>
+            <span class="mini-stat" id="score-player">Wins 0</span>
+          </div>
+          <div class="life-bar"><div id="life-bar-player" class="life-fill fill-player"></div></div>
+        </div>
+      </section>
+
+      <section id="energy-panel" aria-label="Energy">
+        <div class="energy-head"><span>Energy</span><strong id="energy-text">3 / 3</strong></div>
+        <div id="energy-pips"></div>
+        <p class="energy-note">Refills each round and grows to 8. Card costs sit in the gem at each card's corner.</p>
+      </section>
+
+      <button id="btn-end-turn" type="button">End turn <span class="key-hint">Enter</span></button>
+
+      <section id="synergy-panel" aria-label="Suit synergies">
+        <h2>Suit banners</h2>
+        <ul id="synergy-list"></ul>
+        <p class="energy-note">Two allies of one suit raise its banner: each gains +1 attack. A creature on its home lane gains +1 attack too.</p>
+      </section>
+    </aside>
+  </main>
+
+  <div id="overlay-title" class="overlay">
+    <div class="title-card">
+      <div class="title-suits" aria-hidden="true"><span class="suit-ember">▲</span><span class="suit-tide">≈</span><span class="suit-grove">✿</span><span class="suit-star">✦</span></div>
+      <h1>EMBER <em>&amp;</em> TIDE</h1>
+      <p class="title-tag">A lantern card duel against the Moth Sovereign.<br>
+      Summon ember, tide, grove and star creatures to three lanes,<br>
+      raise suit banners, and snuff the Sovereign's light — before yours goes out.</p>
+      <div id="title-fan" aria-hidden="true"></div>
+      <div class="difficulty-row" role="group" aria-label="Difficulty">
+        <button type="button" class="diff-btn" data-difficulty="casual">Casual<span>Sovereign ♥ 20</span></button>
+        <button type="button" class="diff-btn diff-selected" data-difficulty="normal">Normal<span>Sovereign ♥ 24</span></button>
+        <button type="button" class="diff-btn" data-difficulty="hard">Hard<span>Sovereign ♥ 28, +1 card</span></button>
+      </div>
+      <button id="btn-start" type="button">Light the lanterns — play</button>
+      <p class="title-keys">Mouse: click a card, click a lane, click a creature then its target.<br>
+      Keys: 1–7 pick a card · Q W E choose a lane · Enter ends the turn · H help · M mute</p>
+    </div>
+  </div>
+
+  <div id="overlay-help" class="overlay overlay-hidden">
+    <div class="help-card">
+      <h2>How the duel works</h2>
+      <ul>
+        <li><strong>Win</strong> by bringing the Moth Sovereign to ♥ 0. If your own light reaches 0, the tide wins.</li>
+        <li><strong>Energy</strong> refills every round and grows 3 → 8. A card's cost is the gem in its top corner.</li>
+        <li><strong>Three lanes</strong> — Cinder Steps, Moon Pool, Thorn Hollow. One creature per lane; a creature on its home lane (star is wild) hits for +1.</li>
+        <li><strong>Attack:</strong> click a ready creature (it glows), then click an enemy creature or the Sovereign. Creatures strike back when attacked. <em>Guard</em> creatures must be attacked first.</li>
+        <li><strong>Keywords:</strong> Rush attacks the turn it arrives · Ward ignores the first hit · Drain heals you for the damage dealt · Spark burns the Sovereign · Mend heals you · Draw takes a card.</li>
+        <li><strong>Suit banners:</strong> two allies sharing a suit each gain +1 attack — build around a suit, or splash star cards anywhere.</li>
+        <li><strong>Empty deck?</strong> Each draw you cannot make costs 1, then 2, then 3 life. Finish the duel before the lanterns gutter.</li>
+      </ul>
+      <button id="btn-close-help" type="button">Back to the table</button>
+    </div>
+  </div>
+
+  <div id="overlay-end" class="overlay overlay-hidden">
+    <div class="end-card">
+      <div id="end-glyph" aria-hidden="true">✦</div>
+      <h2 id="end-title">Victory</h2>
+      <p id="end-text"></p>
+      <div id="end-stats"></div>
+      <div class="end-actions">
+        <button id="btn-again" type="button">Duel again</button>
+        <button id="btn-to-title" type="button">Change difficulty</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="float-layer" aria-hidden="true"></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
